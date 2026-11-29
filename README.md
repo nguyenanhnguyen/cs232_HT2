@@ -1,6 +1,6 @@
 # CS232 - HT2: Tìm ảnh phương tiện cùng loại trong điều kiện thiếu sáng
 
-Thành viên: (Họ tên - MSSV)
+Thành viên: Nguyễn Đức Minh - 24521063, Nguyễn Anh Nguyên - 24521185
 
 
 ## Bài toán
@@ -79,4 +79,18 @@ Vì vậy bảng ghi thêm số ảnh đúng trong top 5: histogram (16/50) ch�
 
 ## Nhận xét - trường hợp xử lý chưa tốt
 
-(Truy vấn nào, phương pháp nào sai, sai thành lớp nào, vì sao)
+**Histogram màu – q01 (xe đạp) và q03 (thuyền): 0/5 ảnh đúng.**
+Top 5 của q01 là motorbike_07, bus_10, motorbike_09, car_07, bus_08, không có xe đạp nào.
+Ảnh ExDark rất tối: phần lớn pixel rơi vào mức Value thấp nhất của histogram HSV, còn màu
+nhìn thấy chủ yếu đến từ đèn đường, đèn xe, biển hiệu. Vì vậy histogram so khớp theo kiểu
+chiếu sáng của cả khung cảnh chứ không theo hình dáng phương tiện. Cả bộ truy vấn, histogram
+chỉ đúng 16/50 ảnh, nhỉnh hơn chọn ngẫu nhiên (10/50) không nhiều.
+
+**CLIP – q08 (ô tô): 3/5 ảnh đúng, 2 kết quả là xe máy (motorbike_06, motorbike_02).**
+CLIP mã hoá cả khung cảnh, nên các ảnh đường phố ban đêm có xe cộ dễ bị xếp gần nhau.
+Ngoài ra nhãn ExDark là thư mục chứa ảnh, trong khi một ảnh có thể có nhiều loại xe, nên
+có kết quả bị tính sai dù trong ảnh vẫn có ô tô. Các lỗi khác của CLIP cũng là nhầm giữa
+các loại xe gần nhau: xe máy với xe đạp (q10 → bicycle_05), ô tô với xe máy (q07 → motorbike_04).
+
+Hướng cải thiện: cắt vùng phương tiện bằng bộ phát hiện đối tượng trước khi tính embedding,
+hoặc dùng nhãn bounding box của ExDark để chỉ chọn ảnh có một loại xe.
