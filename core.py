@@ -2,11 +2,7 @@
 
 Hai cách biểu diễn ảnh:
   hist : histogram màu HSV 8x4x4 = 128 chiều, so khớp bằng histogram intersection
-  clip : embedding CLIP ViT-B/32 = 512 chiều, so khớp bằng cosine similarity
-
-Cách dùng:
-  python core.py prepare   # đổi tên ảnh đã chọn -> ID, tạo sources.csv + ground_truth.csv
-  python core.py           # chạy 10 truy vấn bằng 2 phương pháp -> results.md (Hit@5)
+  clip : embedding CLIP ViT-B/32 = 512 chiều, so khớp bằng cosine similarity (Hit@5)
 """
 import csv
 import hashlib
