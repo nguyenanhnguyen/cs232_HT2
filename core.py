@@ -103,6 +103,11 @@ def prepare():
          queries/<Lớp>/*.jpg   2 ảnh mỗi lớp (KHÔNG trùng ảnh trong images/)
        Đầu ra: images/bicycle_01.jpg ..., queries/q01.jpg ..., sources.csv, ground_truth.csv
        Đáp án = các ảnh cùng lớp, được ghi TRƯỚC khi chạy so sánh."""
+    # Chạy lại trên thư mục đã prepare sẽ ghi đè sources.csv / ground_truth.csv thành rỗng -> chặn lại.
+    if not any(d.is_dir() for d in IMG_DIR.iterdir()) or not Q_DIR.is_dir() \
+            or not any(d.is_dir() for d in Q_DIR.iterdir()):
+        sys.exit("Không thấy images/<Lớp>/ và queries/<Lớp>/ -> dữ liệu đã được prepare rồi, "
+                 "giữ nguyên sources.csv và ground_truth.csv. Chạy thẳng: python core.py")
     sources, by_class = [], {}
     for cls_dir in sorted(d for d in IMG_DIR.iterdir() if d.is_dir()):
         cls = cls_dir.name.lower()
@@ -140,27 +145,63 @@ def evaluate():
         gt = list(csv.DictReader(f))
     index = Index()
     hits = {m: 0 for m in METHODS}
-    lines = ["| Truy vấn | Lớp | " + " | ".join(f"{n} – top 5 | Hit (số đúng)" for n in METHODS.values()) + " |",
-             "|---|---|" + "---|---|" * len(METHODS)]
+    n_correct = {m: 0 for m in METHODS}
+    lines = ["| Truy vấn | Lớp | Ảnh phù hợp (ghi trước) | "
+             + " | ".join(f"{n} – top 5 | Hit (số đúng)" for n in METHODS.values()) + " |",
+             "|---|---|---|" + "---|---|" * len(METHODS)]
     for row in gt:
         relevant = set(row["relevant"].split())
         qpath = Q_DIR / row["query"] if (Q_DIR / row["query"]).exists() else IMG_DIR / row["query"]
-        cells = [row["query"], row["class"]]
+        cells = [row["query"], row["class"], fmt_ids(row["relevant"].split())]
         for m in METHODS:
             top = [iid for iid, _, _ in index.search(qpath.read_bytes(), m, k=5)]
             n_ok = sum(i in relevant for i in top)
             hits[m] += n_ok > 0
+            n_correct[m] += n_ok
             cells += [", ".join(f"**{i}**" if i in relevant else i for i in top), f"{'✓' if n_ok else '✗'} ({n_ok}/5)"]
         lines.append("| " + " | ".join(cells) + " |")
     lines += ["", "**Hit@5** — " + " | ".join(f"{METHODS[m]}: **{hits[m]}/{len(gt)}**" for m in METHODS),
+              "", "**Số ảnh đúng trong top 5** — "
+              + " | ".join(f"{METHODS[m]}: **{n_correct[m]}/{5 * len(gt)}**" for m in METHODS),
               "", "_ID in đậm = kết quả đúng (cùng lớp với truy vấn)._"]
     report = "\n".join(lines)
     (ROOT / "results.md").write_text(report, encoding="utf-8")
     return report
 
 
+def fmt_ids(ids):
+    """bicycle_01 ... bicycle_10 liên tiếp -> 'bicycle_01 … bicycle_10 (10 ảnh)', còn lại liệt kê đủ."""
+    nums = [i.rsplit("_", 1) for i in ids]
+    if len(ids) > 2 and len({p for p, _ in nums}) == 1 and all(n.isdigit() for _, n in nums) \
+            and [int(n) for _, n in nums] == list(range(int(nums[0][1]), int(nums[0][1]) + len(ids))):
+        return f"{ids[0]} … {ids[-1]} ({len(ids)} ảnh)"
+    return ", ".join(ids)
+
+
+# ================= Đóng gói bài nộp =================
+SUBMIT_FILES = ["README.md", "requirements.txt", "core.py", "app.py", "index.html",
+                "sources.csv", "ground_truth.csv", "results.md"]
+
+
+def make_zip(name="CS232_HT2.zip"):
+    """Gom mã nguồn + 50 ảnh + 10 truy vấn + bảng kết quả vào 1 file ZIP (images/, queries/ bị .gitignore
+    nên tải ZIP từ GitHub sẽ THIẾU ảnh — phải đóng gói từ thư mục máy mình)."""
+    import zipfile
+    imgs = sorted(p for p in IMG_DIR.iterdir() if p.suffix.lower() in EXTS)
+    qs = sorted(p for p in Q_DIR.iterdir() if p.suffix.lower() in EXTS)
+    missing = [f for f in SUBMIT_FILES if not (ROOT / f).exists()]
+    if len(imgs) != 50 or len(qs) != 10 or missing:
+        sys.exit(f"Chưa đủ để nộp: {len(imgs)}/50 ảnh, {len(qs)}/10 truy vấn, thiếu file: {missing}")
+    with zipfile.ZipFile(ROOT / name, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in [ROOT / f for f in SUBMIT_FILES] + imgs + qs:
+            z.write(p, p.relative_to(ROOT).as_posix())
+    print(f"Đã tạo {name}: {len(SUBMIT_FILES)} file, {len(imgs)} ảnh, {len(qs)} truy vấn.")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["prepare"]:
         prepare()
+    elif sys.argv[1:] == ["zip"]:
+        make_zip()
     else:
         print(evaluate())
