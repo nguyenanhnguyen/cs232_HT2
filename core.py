@@ -180,12 +180,11 @@ def fmt_ids(ids):
 
 # ================= Đóng gói bài nộp =================
 SUBMIT_FILES = ["README.md", "requirements.txt", "core.py", "app.py", "index.html",
-                "sources.csv", "ground_truth.csv", "results.md"]
+                "sources.csv", "ground_truth.csv", "results.md", "demo_video.mp4"]
 
 
 def make_zip(name="CS232_HT2.zip"):
-    """Gom mã nguồn + 50 ảnh + 10 truy vấn + bảng kết quả vào 1 file ZIP (images/, queries/ bị .gitignore
-    nên tải ZIP từ GitHub sẽ THIẾU ảnh — phải đóng gói từ thư mục máy mình)."""
+    """Gom mã nguồn + 50 ảnh + 10 truy vấn + bảng kết quả + video demo vào 1 file ZIP để nộp."""
     import zipfile
     imgs = sorted(p for p in IMG_DIR.iterdir() if p.suffix.lower() in EXTS)
     qs = sorted(p for p in Q_DIR.iterdir() if p.suffix.lower() in EXTS)
