@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <title>CS232 HT2 – Tìm ảnh tương tự</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  #drop { border: 2px dashed #aaa; border-radius: 8px; padding: 1.5rem; text-align: center; cursor: pointer; }
-  #drop.over { border-color: #2563eb; background: #eff6ff; }
+  :root { color-scheme: dark; }
+  html { background: #0d0d0d; }
+  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem 6rem;
+         background: #0d0d0d; color: #f2f2f2; }
+  #drop { border: 2px dashed #555; border-radius: 8px; padding: 1.5rem; text-align: center; cursor: pointer;
+          background: #161616; color: #d0d0d0; }
+  #drop.over { border-color: #8ab4ff; background: #1b2333; }
   #query { max-height: 220px; margin-top: 1rem; display: none; }
-  h3 { margin: 1.5rem 0 .5rem; }
+  h3 { margin: 1.5rem 0 .5rem; color: #fff; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; }
-  .row figure { margin: 0; text-align: center; font-size: .85rem; }
-  .row img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #eee; }
-  #status { color: #666; margin-top: .5rem; }
+  .row figure { margin: 0; text-align: center; font-size: .85rem; color: #cfcfcf; }
+  .row img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #222; }
+  #status { color: #aaa; margin-top: .5rem; }
 </style>
 </head>
 <body>
