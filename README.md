@@ -8,7 +8,7 @@ Video demo: demo_video.mp4 (2 phút 45 giây, có phụ đề)
 ## Bài toán
 
 Cho một ảnh phương tiện chụp trong điều kiện thiếu sáng, hệ thống tìm 5 ảnh cùng loại
-phương tiện trong một kho 50 ảnh.
+phương tiện trong tập tìm kiếm gồm 50 ảnh.
 
 Nhu cầu thực tế: tra cứu kho ảnh chụp ban đêm theo loại phương tiện (ví dụ tìm các ảnh có
 xe máy giống ảnh mẫu), khi màu sắc trong ảnh bị ánh đèn làm sai lệch.
@@ -38,9 +38,9 @@ Histogram màu: tỉ lệ pixel theo ô màu HSV 8x4x4 (128 chiều), so khớp 
 
 CLIP embedding: vector nội dung ảnh 512 chiều (CLIP ViT-B/32), so khớp bằng cosine similarity.
 
-Nếu ảnh truy vấn trùng một ảnh trong tập tìm kiếm (cùng mã MD5 của file), ảnh đó bị loại
-khỏi kết quả. 10 truy vấn của bộ đánh giá nằm ngoài tập tìm kiếm; phần loại trừ này dùng
-khi demo bằng một ảnh lấy từ images/.
+Ảnh trong tập tìm kiếm trùng nội dung với ảnh truy vấn (cùng mã MD5) bị loại khỏi kết quả.
+10 truy vấn đánh giá đều nằm ngoài tập tìm kiếm; cơ chế này có tác dụng khi thử bằng một ảnh
+lấy từ images/.
 
 
 ## Cách chạy
@@ -52,20 +52,17 @@ khi demo bằng một ảnh lấy từ images/.
     python core.py            # chạy 10 truy vấn với 2 phương pháp, ghi results.md
     python app.py             # demo web tại http://localhost:8000
 
-Lần chạy đầu tải mô hình openai/clip-vit-base-patch32 từ HuggingFace (khoảng 600 MB).
+Lần chạy đầu tải mô hình openai/clip-vit-base-patch32 từ Hugging Face (khoảng 600 MB).
 
-Tạo lại dữ liệu từ ExDark (chỉ làm một lần): chép ảnh đã chọn vào images/<Lớp>/ và
-queries/<Lớp>/ rồi chạy `python core.py prepare` để đặt ID, tạo sources.csv và
-ground_truth.csv. Nếu dữ liệu đã prepare rồi, lệnh này dừng và không ghi đè hai file CSV.
-
-Đóng gói bài nộp: `python core.py zip` tạo CS232_HT2.zip gồm mã nguồn, 50 ảnh, 10 truy vấn,
-bảng kết quả và video demo.
+Tạo lại dữ liệu từ ExDark: chép ảnh đã chọn vào images/<Lớp>/ và queries/<Lớp>/ rồi chạy
+`python core.py prepare` để đặt ID, tạo sources.csv và ground_truth.csv. Nếu dữ liệu đã được
+đặt ID, lệnh này dừng và không ghi đè hai file CSV.
 
 
 ## Kết quả
 
-Hit@5 là số truy vấn có ít nhất một ảnh đúng trong 5 kết quả đầu, trên 10 truy vấn.
-Bảng chi tiết: results.md
+Hit@5 là số truy vấn có ít nhất một ảnh đúng trong 5 kết quả đầu, trên tổng số 10 truy vấn.
+Bảng chi tiết từng truy vấn: results.md
 
                      Hit@5    Số ảnh đúng trong top 5
     Histogram màu:   8/10     16/50

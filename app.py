@@ -1,4 +1,3 @@
-"""CS232 HT2 - Web app (chỉ dùng thư viện chuẩn).  Chạy: python app.py  -> http://localhost:8000"""
 import base64
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,7 +24,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(f.read_bytes(), "image/" + f.suffix.lstrip(".").replace("jpg", "jpeg"))
         self._send(b"Not found", "text/plain", 404)
 
-    def do_POST(self):  # /search  body: {"image": "<base64>"}
+    def do_POST(self):  # /search: nhận ảnh base64, trả top 5 của hai phương pháp
         req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         data = base64.b64decode(req["image"].split(",")[-1])
         res = {m: [{"id": i, "file": f, "score": round(s, 4)} for i, f, s in index.search(data, m)]
