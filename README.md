@@ -2,7 +2,7 @@
 
 Thành viên: Nguyễn Đức Minh - 24521063, Nguyễn Anh Nguyên - 24521185
 
-Video demo: demo_video.mp4 (2 phút 45 giây, có phụ đề)
+Video demo (4 phút 20 giây, có phụ đề)
 
 
 ## Bài toán
